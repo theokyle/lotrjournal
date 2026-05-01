@@ -1,0 +1,11 @@
+
+.angular
+.nx
+.vscode
+dist
+tmp
+node_modules
+.env
+
+
+/libs/prisma-generated/src/lib/generated
