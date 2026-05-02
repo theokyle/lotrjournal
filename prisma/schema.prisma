@@ -4,11 +4,74 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../libs/prisma-generated/src/lib/generated"
+  provider     = "prisma-client"
+  output       = "../libs/prisma-generated/src/lib/generated"
   moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+model Session {
+  id   String   @id @default(uuid())
+  date DateTime @default(now())
+
+  questId String
+  quest   Quest  @relation(fields: [questId], references: [id])
+
+  nightmare Boolean
+  result    SessionResult
+
+  heroes SessionHero[]
+
+  createdAt DateTime @default(now())
+}
+
+enum SessionResult {
+  WIN
+  LOSS_THREAT
+  LOSS_DAMAGE
+  LOSS_QUEST_CONDITION
+}
+
+model Hero {
+  id       String @id @default(uuid())
+  name     String
+  sphere   String
+  imagesrc String
+
+  sessions SessionHero[]
+}
+
+model SessionHero {
+  sessionId String
+  heroId    String
+
+  session Session @relation(fields: [sessionId], references: [id])
+  hero    Hero    @relation(fields: [heroId], references: [id])
+
+  @@id([sessionId, heroId])
+}
+
+model Cycle {
+  id   String @id @default(uuid())
+  name String @unique
+
+  quests Quest[]
+}
+
+model Quest {
+  id   String @id @default(uuid())
+  name String
+
+  cycleId String
+  cycle   Cycle  @relation(fields: [cycleId], references: [id])
+
+  sequence Int?
+
+  sessions Session[]
+
+  @@unique([name, cycleId])
+  @@index([cycleId])
 }

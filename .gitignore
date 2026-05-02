@@ -9,3 +9,4 @@ node_modules
 
 
 /libs/prisma-generated/src/lib/generated
+/libs/prisma-generated/src/lib/seeds
